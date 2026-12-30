@@ -47,7 +47,6 @@ export default function JournalReflection() {
   const [selectedPrompt, setSelectedPrompt] = useState(dailyPrompts[0]);
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [isGeneratingStory, setIsGeneratingStory] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [recognition, setRecognition] = useState<any>(null);
 
@@ -147,34 +146,6 @@ export default function JournalReflection() {
   const addTag = (tag: string) => {
     if (!selectedTags.includes(tag)) {
       setSelectedTags(prev => [...prev, tag]);
-    }
-  };
-
-  const generateAIStory = async (entry: JournalEntry) => {
-    setIsGeneratingStory(true);
-    try {
-      const response = await fetch('/api/ai/generate-story', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          content: entry.content,
-          prompt: entry.prompt,
-          mood: entry.mood,
-          tags: entry.tags
-        })
-      });
-      
-      const data = await response.json();
-      if (data.story) {
-        // Update the entry with the AI story
-        setEntries(prev => prev.map(e => 
-          e.id === entry.id ? { ...e, aiStory: data.story } : e
-        ));
-      }
-    } catch (error) {
-      // Error generating story
-    } finally {
-      setIsGeneratingStory(false);
     }
   };
 
@@ -356,29 +327,6 @@ export default function JournalReflection() {
                     </div>
                   )}
                   
-                  {/* AI Story button */}
-                  <div className="mt-4">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => generateAIStory(todayEntry)}
-                      disabled={isGeneratingStory}
-                    >
-                      {isGeneratingStory ? (
-                        <>
-                          <Loader2 className="w-3 h-3 mr-2 animate-spin" />
-                          Generating...
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-3 h-3 mr-2" />
-                          Generate AI Story
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                  
-                  {/* Show AI Story if generated */}
                   {todayEntry.aiStory && (
                     <div className="mt-4 p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg border border-purple-200">
                       <h5 className="font-semibold text-sm flex items-center gap-2 mb-2">
